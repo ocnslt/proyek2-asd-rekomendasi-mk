@@ -97,4 +97,34 @@ public class GrafPrasyarat {
             }
         }
     }
+    /**
+     * Memeriksa apakah graf prasyarat mengandung siklus (circular dependency).
+     * Kompleksitas O(V + E).
+     * @return true jika terdapat siklus, false jika graf valid (DAG).
+     */
+    public boolean adaSiklus() {
+        int[] status = new int[jumlah]; // 0 = belum, 1 = sedang dikunjungi, 2 = selesai
+        for (int i = 0; i < jumlah; i++) {
+            if (status[i] == 0 && dfsSiklus(i, status)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean dfsSiklus(int u, int[] status) {
+        status[u] = 1;
+        int[] p = prasyarat[u].keArray();
+        for (int k = 0; k < p.length; k++) {
+            int v = p[k];
+            if (status[v] == 1) {
+                return true; // ditemukan siklus
+            }
+            if (status[v] == 0 && dfsSiklus(v, status)) {
+                return true;
+            }
+        }
+        status[u] = 2;
+        return false;
+    }
 }

@@ -12,37 +12,49 @@ import java.io.InputStreamReader;
  */
 public class Main {
 
-    public static void main(String[] args) throws IOException {
-        String fMK;
-        String fPrasyarat;
-        String fMhs;
-        if (args.length >= 3) {
-            fMK = args[0];
-            fPrasyarat = args[1];
-            fMhs = args[2];
-        } else {
-            BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
-            System.out.print("File matakuliah.csv : ");
-            fMK = in.readLine().trim();
-            System.out.print("File prasyarat.csv  : ");
-            fPrasyarat = in.readLine().trim();
-            System.out.print("File mahasiswa (txt): ");
-            fMhs = in.readLine().trim();
+    public static void main(String[] args) {
+        try {
+            String fMK;
+            String fPrasyarat;
+            String fMhs;
+            if (args.length >= 3) {
+                fMK = args[0];
+                fPrasyarat = args[1];
+                fMhs = args[2];
+            } else {
+                BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+                System.out.print("File matakuliah.csv : ");
+                fMK = in.readLine().trim();
+                System.out.print("File prasyarat.csv  : ");
+                fPrasyarat = in.readLine().trim();
+                System.out.print("File mahasiswa (txt): ");
+                fMhs = in.readLine().trim();
+            }
+
+            // 1. Bangun graf dari kedua file CSV
+            GrafPrasyarat graf = new GrafPrasyarat(64);
+            bacaMataKuliah(fMK, graf);
+            bacaPrasyarat(fPrasyarat, graf);
+
+            if (graf.adaSiklus()) {
+                System.err.println("Peringatan: Ditemukan siklus prasyarat pada data CSV!");
+            }
+
+            // 2. Baca data mahasiswa
+            int n = graf.jumlahMK();
+            boolean[] lulus = new boolean[n];
+            int semesterTujuan = bacaMahasiswa(fMhs, graf, lulus);
+
+            // 3. Proses & tampilkan rekomendasi
+            tampilkanHasil(graf, lulus, semesterTujuan);
+
+        } catch (java.io.FileNotFoundException e) {
+            System.err.println("Error: File tidak ditemukan -> " + e.getMessage());
+        } catch (NumberFormatException e) {
+            System.err.println("Error: Format angka (SKS/semester) pada file CSV tidak valid -> " + e.getMessage());
+        } catch (IOException e) {
+            System.err.println("Error: Terjadi kesalahan saat membaca berkas -> " + e.getMessage());
         }
-
-
-        // 1. Bangun graf dari kedua file CSV
-        GrafPrasyarat graf = new GrafPrasyarat(64);
-        bacaMataKuliah(fMK, graf);
-        bacaPrasyarat(fPrasyarat, graf);
-
-        // 2. Baca data mahasiswa
-        int n = graf.jumlahMK();
-        boolean[] lulus = new boolean[n];
-        int semesterTujuan = bacaMahasiswa(fMhs, graf, lulus);
-
-        // 3. Proses & tampilkan rekomendasi
-        tampilkanHasil(graf, lulus, semesterTujuan);
     }
 
     // ---------- Pembacaan berkas ----------
