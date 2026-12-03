@@ -41,6 +41,9 @@ public class DaftarBerantai {
 
     //Mengambil elemen ke-i (mulai dari 0). O(n). 
     public int ambil(int indeks) {
+        if (indeks < 0 || indeks >= ukuran) {
+            throw new IndexOutOfBoundsException("Indeks di luar batas: " + indeks);
+        }
         Simpul s = kepala;
         for (int i = 0; i < indeks; i++) {
             s = s.berikut;
@@ -59,4 +62,5 @@ public class DaftarBerantai {
         }
         return hasil;
     }
+
 }

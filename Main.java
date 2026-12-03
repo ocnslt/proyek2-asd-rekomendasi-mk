@@ -30,6 +30,7 @@ public class Main {
             fMhs = in.readLine().trim();
         }
 
+
         // 1. Bangun graf dari kedua file CSV
         GrafPrasyarat graf = new GrafPrasyarat(64);
         bacaMataKuliah(fMK, graf);
@@ -75,6 +76,11 @@ public class Main {
                 continue;
             }
             String[] f = baris.split(";");
+            if (f.length < 5) {
+                System.err.println("Peringatan: format baris matakuliah tidak lengkap -> " + baris);
+                continue;
+            }
+            
             graf.tambahMK(new MataKuliah(f[0].trim(), f[1].trim(),
                     Integer.parseInt(f[2].trim()), Integer.parseInt(f[3].trim()),
                     parseTawaran(f[4])));
@@ -92,6 +98,10 @@ public class Main {
                 continue;
             }
             String[] f = baris.split(";");
+            if (f.length < 2) {
+                System.err.println("Peringatan: format baris prasyarat tidak lengkap -> " + baris);
+                continue;
+            }
             if (!graf.tambahPrasyarat(f[0].trim(), f[1].trim())) {
                 System.err.println("Peringatan: kode tidak dikenal di prasyarat.csv -> " + baris);
             }
